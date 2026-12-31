@@ -44,6 +44,12 @@ Sample SST config for ECS with a load balancer, plus a GitHub Actions deploy wor
 
 📖 **[Read the SST guide](./sst-aws-ecs-deployment-guide.md)**
 
+### Docker Sandboxes for AI Agents
+
+Containers vs. sandboxes, installation, basic commands and secret handling.
+
+📖 **[Read the Docker Sandboxes notes](./docker-sandboxes-notes.md)**
+
 ### Class Notes
 
 - [Docker Notes, Part 1 (PDF)](./Docker_Notes_Part1.pdf)
