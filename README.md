@@ -52,7 +52,7 @@ Containers vs. sandboxes, installation, basic commands and secret handling.
 
 ### Class Notes
 
-- [Docker Notes, Part 1 (PDF)](./Docker_Notes_Part1.pdf)
+- [Docker Notes, Part 1](./docker-notes-part1.md)
 - [Kubernetes Basics Class Notes (PDF)](./Kubernetes%20Basics%20Class%20Notes.pdf)
 
 ---
