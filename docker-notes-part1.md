@@ -157,6 +157,8 @@ sudo rm /etc/apt/keyrings/docker.asc
 >
 > Uninstalling the packages does not remove your images, containers or volumes. Step 2 deletes them permanently. Skip it if you want to keep that data, and note that any configuration files you edited must be deleted by hand.
 
+[⬆ Back to Contents](#contents)
+
 ## 1. Introduction
 
 ### 1.1 What is Docker?
@@ -170,6 +172,8 @@ The speaker gives these reasons for learning Docker:
 - Almost every open-source repository now uses Docker. If you contribute to open source and do not know Docker, it becomes a hurdle on your journey.
 - The industry is moving toward microservice architectures and open-source tooling, and adoption of Docker keeps growing.
 - It is a must-have skill whether you are a developer, a DevOps engineer or a full-stack engineer.
+
+[⬆ Back to Contents](#contents)
 
 ## 2. The Problem Docker Solves
 
@@ -218,6 +222,8 @@ The speaker also notes that containers are very **lightweight**: you can build t
 
 **[Added]** On macOS and Windows, Docker Desktop runs containers inside a lightweight Linux virtual machine, because containers need a Linux kernel.
 
+[⬆ Back to Contents](#contents)
+
 ## 3. Core Concepts and Architecture
 
 ### 3.1 The building blocks
@@ -247,6 +253,8 @@ The speaker also notes that containers are very **lightweight**: you can build t
 >
 > Because Docker Desktop is only a viewer, on cloud servers (where there is no Desktop) you use the CLI alone. For example, `docker container ls` tells you which containers are running.
 
+[⬆ Back to Contents](#contents)
+
 ## 4. Installation and Verification
 
 ### 4.1 Installing
@@ -272,6 +280,8 @@ The version number shown in the video is garbled in the transcript, so it is not
 > **ADDED NOTE: If the CLI cannot connect**
 >
 > **[Added]** If you see an error such as "Cannot connect to the Docker daemon", the daemon is not running. Start Docker Desktop (or start the Docker service on a Linux server) and try again. On Ubuntu, the install and uninstall commands for Docker Engine are in the command section at the start of this document.
+
+[⬆ Back to Contents](#contents)
 
 ## 5. Running Your First Container
 
@@ -306,6 +316,8 @@ To prove that containers are isolated from each other, the speaker does the foll
 
 The only thing shared by the two containers is the image they were created from. Anything you create, download or upload inside one container is invisible to the others and to your host machine. (Sharing data deliberately is done with volumes, covered in Part 2.)
 
+[⬆ Back to Contents](#contents)
+
 ## 6. Images vs Containers
 
 The speaker's analogy: your laptop has an operating system running on a real machine. An image behaves like an operating system, and containers are the "machines" on which it runs. You can create several containers and run the same image in each. Two laptops both running Windows have the same OS and receive the same updates, but each has its own private data. Likewise, two containers from one image are identical in setup and separate in data.
@@ -313,6 +325,8 @@ The speaker's analogy: your laptop has an operating system running on a real mac
 ### 6.1 Custom images
 
 In real development you build **custom images**. For example, an image that contains Ubuntu, Node.js, MongoDB and Redis, all configured the way your project needs. You give it a name, publish it to Docker Hub, and tell developers to run containers from it. All the configuration inside is yours. The same image can be used on cloud servers.
+
+[⬆ Back to Contents](#contents)
 
 ## 7. Essential Docker CLI Commands
 
@@ -350,6 +364,8 @@ The flag `-it` is short for `-i` (interactive) plus `-t` (a pseudo-terminal). In
 > - `docker rmi <image>` deletes an image.
 > - `docker logs <container>` shows a container's output.
 
+[⬆ Back to Contents](#contents)
+
 ## 8. Using Ready-Made Images from Docker Hub
 
 ### 8.1 Browsing Docker Hub
@@ -386,6 +402,8 @@ Docker Hub marks **Docker Official Images** and **Verified Publisher** images. T
 ### 8.5 Self-hosting products with their images
 
 When a company builds a product, it often publishes an image for it. The speaker uses Cal.com as the example: its documentation gives a Docker command that starts the whole application on your own server, with the database, Redis and everything else already set up. This is why self-hosting becomes easy, and it ties back to the original problem of replicating environments.
+
+[⬆ Back to Contents](#contents)
 
 ## 9. Port Mapping
 
@@ -425,6 +443,8 @@ The first number is the port on **your machine** (the host), and the second is t
 >
 > MailHog is an email-testing server. The speaker's first MailHog attempt showed an "invalid response" error even with port 1025 mapped. That is expected: **1025 is MailHog's SMTP port**, which does not speak HTTP, so a browser cannot read it. The MailHog web interface is on **8025**. This is why the speaker's later reference command maps both 8025 and 1025.
 
+[⬆ Back to Contents](#contents)
+
 ## 10. Environment Variables
 
 To pass configuration into a container, use `-e` followed by `KEY=value`. Repeat `-e` for several variables.
@@ -441,6 +461,8 @@ docker run -it -e KEY1=value1 -e KEY2=value2 <image>
 If the application reads `process.env.PORT`, its value is now 4000, so the server listens on 4000. That is why the port mapping is also 4000, and you must call `localhost:4000`. The speaker also pointed out that many images document their own environment variables in their Docker Hub README, for example a flag that toggles logging, which you set with `-e` in exactly the same way.
 
 Use environment variables whenever you want to give a container extra data or settings without rebuilding the image.
+
+[⬆ Back to Contents](#contents)
 
 ## 11. Dockerizing a Node.js Application
 
@@ -564,6 +586,8 @@ cat main.js # shows exactly the code you copied
 
 You are now looking at the filesystem of the image, with the code that the `COPY` lines placed there.
 
+[⬆ Back to Contents](#contents)
+
 ## 12. Choosing a Better Base Image
 
 Installing Node.js by hand on Ubuntu was only to show how images are built. Docker Hub already has an official `node` image with Node.js installed. Using it as the base removes the whole installation block:
@@ -597,6 +621,8 @@ The lesson from the video: **always choose your base image carefully**. If a rea
 > **ADDED NOTE: Verified in December 2026**
 >
 > Dates come from the Node.js release schedule and endoflife.date. The Docker Hub `node` page lists the tags that actually exist, so confirm that `node:26` (or another tag you prefer) is available before pinning it. The video used Node 18 because it was current when recorded.
+
+[⬆ Back to Contents](#contents)
 
 ## 13. Layer Caching
 
@@ -643,6 +669,8 @@ COPY main.js main.js
 
 Multi-stage builds are covered in Section 21.
 
+[⬆ Back to Contents](#contents)
+
 ## 14. Publishing an Image to Docker Hub
 
 So far the image lives only on your machine. Publishing it to Docker Hub lets other developers and servers use it.
@@ -665,6 +693,8 @@ docker run -it -e PORT=5000 -p 5000:5000 <your-username>/my-node-app
 ```
 
 They do not need your code, they do not need to ask which Node.js version you used, and nothing needs to be installed by hand. They only need Docker. That is the whole promise of Docker, achieved in a few commands.
+
+[⬆ Back to Contents](#contents)
 
 ## 15. Docker Compose
 
@@ -734,6 +764,8 @@ Cal.com's repository, a large monorepo, contains a Compose file under its Prisma
 >
 > **[Added]** Data written only inside a container's own filesystem is lost when the container is removed, for example by `docker compose down`. Volumes (Part 2) solve this.
 
+[⬆ Back to Contents](#contents)
+
 ## 16. Troubleshooting Guide
 
 These are the problems that came up in the video, with a few common extras.
@@ -747,6 +779,8 @@ These are the problems that came up in the video, with a few common extras.
 | "Permission denied" with `docker compose up` | User may lack access to the Docker socket | Use `sudo`, or add your user to the `docker` group on Linux |
 | `docker push` fails or is denied | Not logged in, or the image name does not start with your username | `docker login`, then rebuild as `<username>/<repo>` |
 | "Cannot connect to the Docker daemon" | The daemon is not running | Start Docker Desktop or the Docker service [Added] |
+
+[⬆ Back to Contents](#contents)
 
 ## 17. Quick Revision
 
@@ -779,6 +813,8 @@ Create a Docker Hub account and repository, build the image as `<username>/<repo
 **Q7. What do docker compose up -d and docker compose down do?**
 
 `up -d` starts all services in the file in the background. `down` stops and removes them.
+
+[⬆ Back to Contents](#contents)
 
 ## 18. Docker Networking
 
@@ -815,6 +851,8 @@ docker run -it --name app2 --network my-net busybox
 ping app1          # run inside app2
 ```
 
+[⬆ Back to Contents](#contents)
+
 ## 19. Volume Mounting
 
 Data written inside a container survives a stop, but is **lost when the container is removed**. A mount keeps the data outside the container.
@@ -842,6 +880,8 @@ docker volume inspect my_volume
 docker volume rm my_volume     # deletes the data
 ```
 
+[⬆ Back to Contents](#contents)
+
 ## 20. Efficient Layer Caching
 
 When one layer changes, Docker rebuilds that layer and every layer after it (see Section 13). Copy the dependency files and install **before** copying the source code.
@@ -867,6 +907,8 @@ dist
 .git
 .env
 ```
+
+[⬆ Back to Contents](#contents)
 
 ## 21. Multi-Stage Builds
 
@@ -894,3 +936,5 @@ ENTRYPOINT ["node", "dist/main.js"]
 ```
 
 `COPY --from=build` takes files from the first stage. Do not copy the whole `/app` folder: its `node_modules` still contains TypeScript and other development packages.
+
+[⬆ Back to Contents](#contents)
