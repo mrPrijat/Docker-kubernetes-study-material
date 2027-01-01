@@ -1,6 +1,6 @@
-# Docker: Study Notes, Part 1
+# Docker: Study Notes, Parts 1 and 2
 
-Fundamentals: Images, Containers, Dockerfile, Docker Hub and Compose
+Fundamentals: Images, Containers, Dockerfile, Docker Hub, Compose, Networking, Volumes and Multi-Stage Builds
 
 ## Contents
 
@@ -22,6 +22,13 @@ Fundamentals: Images, Containers, Dockerfile, Docker Hub and Compose
 - [15. Docker Compose](#15-docker-compose)
 - [16. Troubleshooting Guide](#16-troubleshooting-guide)
 - [17. Quick Revision](#17-quick-revision)
+
+**Part 2**
+
+- [18. Docker Networking](#18-docker-networking)
+- [19. Volume Mounting](#19-volume-mounting)
+- [20. Efficient Layer Caching](#20-efficient-layer-caching)
+- [21. Multi-Stage Builds](#21-multi-stage-builds)
 
 ## Important Docker Commands
 
@@ -634,7 +641,7 @@ COPY main.js main.js
 | Only `main.js` | `COPY main.js` and `npm install` | Only `COPY main.js` |
 | `package.json` | Everything from the package copy onward | Everything from the package copy onward (this is correct, because dependencies really changed) |
 
-Further optimisations (multi-stage builds) come in the next video.
+Multi-stage builds are covered in Section 21.
 
 ## 14. Publishing an Image to Docker Hub
 
@@ -772,3 +779,118 @@ Create a Docker Hub account and repository, build the image as `<username>/<repo
 **Q7. What do docker compose up -d and docker compose down do?**
 
 `up -d` starts all services in the file in the background. `down` stops and removes them.
+
+## 18. Docker Networking
+
+A network driver decides how a container connects to other containers, the host and the internet. Docker creates three networks by default: `bridge`, `host` and `none`.
+
+| Network | What it does | Need `-p`? |
+|---|---|---|
+| `bridge` (default) | Container gets its own IP address on a private network and can reach the internet | Yes, to reach it from the host |
+| `host` | Container shares the host's network, with no separate IP address | No (`-p` is ignored) |
+| `none` | No external networking, only loopback | Not applicable |
+
+```bash
+docker network ls                      # list networks
+docker network inspect bridge          # show connected containers and IPs
+docker run -it --network host busybox  # host mode
+docker run -it --network none busybox  # no network
+```
+
+> [!NOTE]
+> Host networking works on Linux. On Docker Desktop it needs version 4.34 or later, and you must turn on **Enable host networking** under Settings > Resources > Network.
+
+### Custom bridge network
+
+Containers on the same user-defined network can reach each other **by name**. The default `bridge` network does not offer this. Use names, because container IP addresses can change.
+
+```bash
+docker network create --driver bridge my-net
+
+# Terminal 1
+docker run -it --name app1 --network my-net ubuntu
+
+# Terminal 2
+docker run -it --name app2 --network my-net busybox
+ping app1          # run inside app2
+```
+
+## 19. Volume Mounting
+
+Data written inside a container survives a stop, but is **lost when the container is removed**. A mount keeps the data outside the container.
+
+| Type | Stored in | Common use |
+|---|---|---|
+| Bind mount | A folder you choose on the host | Local development |
+| Named volume | A storage area managed by Docker | Databases and persistent app data |
+
+**Bind mount** (`host_path:container_path`):
+
+```bash
+docker run -it -v "$(pwd)/test-folder:/home/abc" ubuntu
+```
+
+Changes appear on both sides. The container can modify and delete files in that folder, so mount only what it needs.
+
+**Named volume:**
+
+```bash
+docker volume create my_volume
+docker run -it --mount source=my_volume,target=/home/data ubuntu
+docker volume ls
+docker volume inspect my_volume
+docker volume rm my_volume     # deletes the data
+```
+
+## 20. Efficient Layer Caching
+
+When one layer changes, Docker rebuilds that layer and every layer after it (see Section 13). Copy the dependency files and install **before** copying the source code.
+
+```dockerfile
+FROM node:26
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci
+
+COPY . .
+ENTRYPOINT ["node", "main.js"]
+```
+
+- `WORKDIR /app` creates the folder if needed and runs the following instructions inside it.
+- `COPY . .` copies the whole build context into the working directory.
+- A `.dockerignore` file keeps unwanted files out of the image:
+
+```text
+node_modules
+dist
+.git
+.env
+```
+
+## 21. Multi-Stage Builds
+
+A multi-stage build uses more than one `FROM`. One stage builds the application, and the final stage keeps only what is needed to run it. This gives a smaller image with fewer tools in it.
+
+Example for a TypeScript app, assuming `typescript` is in `devDependencies`, the `build` script runs `tsc`, and the output folder is `dist`:
+
+```dockerfile
+# Stage 1: build
+FROM node:26 AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# Stage 2: run
+FROM node:26-slim AS runner
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY --from=build /app/dist ./dist
+USER node
+ENTRYPOINT ["node", "dist/main.js"]
+```
+
+`COPY --from=build` takes files from the first stage. Do not copy the whole `/app` folder: its `node_modules` still contains TypeScript and other development packages.
